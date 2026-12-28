@@ -13,3 +13,4 @@ config/
 *.pem
 *.csv
 dist/
+*.local.json

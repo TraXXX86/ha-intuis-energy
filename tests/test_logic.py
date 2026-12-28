@@ -143,8 +143,11 @@ class Session:
         return next(self.responses)
 
 
-def token():
-    return FakeResponse(200, {"expires_in": 10800, "access_token": "fake"})
+def token(refresh=None):
+    data = {"expires_in": 10800, "access_token": "fake"}
+    if refresh:
+        data["refresh_token"] = refresh
+    return FakeResponse(200, data)
 
 
 class Connection(IsolatedAsyncioTestCase):
@@ -171,6 +174,50 @@ class Connection(IsolatedAsyncioTestCase):
         with self.assertRaises(LoginError):
             await client.homes()
         self.assertEqual(len(self.session.actions), 4)
+
+    async def test_refresh_rotation_and_omission(self):
+        homes = FakeResponse(200, {"body": {"homes": []}})
+        client = self.client(
+            token("first"),
+            homes,
+            token("second"),
+            homes,
+            token(),
+            homes,
+            token(),
+            homes,
+        )
+        await client.homes()
+        for expected in ("first", "second", "second"):
+            client._expires = 0
+            await client.homes()
+            form = self.session.actions[-2][2]["data"]
+            self.assertEqual(form["grant_type"], "refresh_token")
+            self.assertEqual(form["refresh_token"], expected)
+            self.assertNotIn("username", form)
+            self.assertNotIn("password", form)
+
+    async def test_rejected_refresh_uses_one_password_grant(self):
+        homes = FakeResponse(200, {"body": {"homes": []}})
+        client = self.client(
+            token("first"), FakeResponse(401), FakeResponse(400), token(), homes
+        )
+        await client.homes()
+        grants = [
+            a[2]["data"]["grant_type"] for a in self.session.actions if a[2]["data"]
+        ]
+        self.assertEqual(grants, ["password", "refresh_token", "password"])
+        self.assertIsNone(client._refresh_token)
+
+    async def test_temporary_refresh_failure_does_not_send_password(self):
+        for status in (429, 503):
+            client = self.client(
+                token("first"), FakeResponse(401), FakeResponse(status)
+            )
+            with self.assertRaises(ApiError):
+                await client.homes()
+            self.assertEqual(len(self.session.actions), 3)
+            self.assertEqual(client._refresh_token, "first")
 
     async def test_throttle(self):
         client = self.client(token(), FakeResponse(429))

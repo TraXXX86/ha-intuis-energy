@@ -4,11 +4,11 @@
   "categories": ["energy.meters_monitoring", "climate.thermostats_heating"],
   "codeowners": ["@TraXXX86"],
   "config_flow": true,
-  "dependencies": ["recorder"],
+  "dependencies": ["file_upload", "recorder"],
   "documentation": "https://github.com/TraXXX86/ha-intuis-energy",
   "integration_type": "hub",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/TraXXX86/ha-intuis-energy/issues",
   "requirements": [],
-  "version": "0.1.0b1"
+  "version": "0.1.0b2"
 }

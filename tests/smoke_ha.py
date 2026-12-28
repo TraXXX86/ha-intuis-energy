@@ -1,6 +1,7 @@
 """Integration test in a disposable, offline Home Assistant 2026.12.2 container."""
 
 import asyncio
+import json
 import logging
 import sys
 from datetime import UTC, datetime
@@ -9,6 +10,7 @@ from unittest.mock import patch
 
 from aiohttp import ThreadedResolver
 from homeassistant import bootstrap, config_entries, loader
+from homeassistant.components import file_upload
 from homeassistant.components.energy.data import DEVICE_CONSUMPTION_SCHEMA
 from homeassistant.components.recorder import get_instance
 from homeassistant.components.recorder.statistics import (
@@ -98,27 +100,59 @@ async def test(hass):
         "client_id": "test",
         "client_secret": "test",
     }
+    account = {k: auth[k] for k in ("username", "password")}
+    oauth = {k: auth[k] for k in ("client_id", "client_secret")}
+    manual = account | {"advanced": oauth}
     result = await flow.async_init(DOMAIN, context={"source": "user"})
     assert result["step_id"] == "user", result
     fields = result["data_schema"].schema
-    assert {str(field) for field in fields} == set(auth)
-    for field, validator in fields.items():
-        expected = "email" if str(field) == "username" else "password"
-        assert validator.config["type"] == expected
-    for changes, error in [
-        ({"client_id": " "}, "missing_fields"),
-        ({"password": "invalid"}, "invalid_auth"),
+    assert set(fields) == {"username", "password", "advanced"}
+    assert fields["username"].config["type"] == "email"
+    assert fields["password"].config["type"] == "password"
+    assert fields["advanced"].options["collapsed"]
+    advanced = fields["advanced"].schema.schema
+    assert all(advanced[k].config["type"] == "password" for k in oauth)
+    for data, error in [
+        (account, "missing_oauth"),
+        (manual | {"advanced": {"client_id": "test"}}, "invalid_input"),
+        (manual | {"password": "invalid"}, "invalid_auth"),
     ]:
-        invalid = await flow.async_configure(result["flow_id"], user_input=auth | changes)
+        invalid = await flow.async_configure(result["flow_id"], user_input=data)
         assert invalid["errors"]["base"] == error
         assert not hass.config_entries.async_entries(DOMAIN)
-    form = await flow.async_configure(result["flow_id"], user_input=auth)
+    form = await flow.async_configure(result["flow_id"], user_input=manual)
+    assert form["step_id"] == "home"
+    flow.async_abort(form["flow_id"])
+    path = CONFIG / "intuis_energy.local.json"
+    await hass.async_add_executor_job(path.write_text, json.dumps(oauth))
+    result = await flow.async_init(DOMAIN, context={"source": "user"})
+    form = await flow.async_configure(result["flow_id"], user_input=account)
+    assert form["step_id"] == "home"
+    flow.async_abort(form["flow_id"])
+    await hass.async_add_executor_job(path.unlink)
+    result = await flow.async_init(DOMAIN, context={"source": "user"})
+    uploads = await file_upload.FileUploadData.create(hass)
+    hass.data[file_upload._DATA] = uploads
+    upload_id = "1" * 32
+    for contents in ({"invalid": True}, auth):
+        uploads.files[upload_id] = "test.json"
+        path = uploads.file_path(upload_id)
+        await hass.async_add_executor_job(path.parent.mkdir)
+        await hass.async_add_executor_job(path.write_text, json.dumps(contents))
+        form = await flow.async_configure(
+            result["flow_id"], user_input={"advanced": {"credentials_file": upload_id}}
+        )
+        assert not await hass.async_add_executor_job(path.exists)
+        if contents != auth:
+            assert form["errors"]["base"] == "invalid_input"
+    print("OK local OAuth, manual credentials and disposable file import", flush=True)
     assert form["step_id"] == "home", form
     result = await flow.async_configure(
         form["flow_id"], user_input={"home_id": "testhome", "hourly_statistics": False}
     )
     assert result["type"] == FlowResultType.CREATE_ENTRY, result
     entry = result["result"]
+    assert dict(entry.data) == auth | {"home_id": "testhome"}
     await hass.async_block_till_done()
     assert entry.state == config_entries.ConfigEntryState.LOADED, entry.state
     hub = entry.runtime_data
@@ -186,15 +220,16 @@ async def test(hass):
         assert form["step_id"] == step, form["step_id"]
         old = dict(entry.data)
         refused = await flow.async_configure(
-            form["flow_id"], user_input=auth | {"password": "invalid"}
+            form["flow_id"], user_input=account | {"password": "invalid"}
         )
         assert refused["errors"]["base"] == "invalid_auth"
         assert old == dict(entry.data)
-        new = auth | {"password": "demo-" + source}
+        new = account | {"password": "demo-" + source}
         result = await flow.async_configure(form["flow_id"], user_input=new)
         assert result["reason"] == reason
         await hass.async_block_till_done()
         assert entry.data["password"] == new["password"]
+        assert all(entry.data[k] == oauth[k] for k in oauth)
         assert entry.data["home_id"] == "testhome"
         assert entry.runtime_data.import_stats
         assert await history(hass, entry.runtime_data.home) == updated

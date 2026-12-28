@@ -4,18 +4,30 @@
     "step": {
       "user": {
         "title": "Connexion à Intuis Connect",
-        "description": "Saisis les quatre champs. Seul un accès en lecture est demandé. Home Assistant conserve ces informations dans sa configuration.",
+        "description": "Saisis ton compte Intuis Connect. À la première connexion, ouvre les paramètres avancés si ton client OAuth n’est pas préconfiguré. Accès en lecture seule.",
         "data": {
           "username": "Adresse e-mail",
-          "password": "Mot de passe",
-          "client_id": "Identifiant du client OAuth",
-          "client_secret": "Secret du client OAuth"
+          "password": "Mot de passe"
         },
         "data_description": {
           "username": "Adresse du compte Intuis Connect.",
-          "password": "Mot de passe de ce compte.",
-          "client_id": "Identifiant du client OAuth autorisé à lire tes données Intuis.",
-          "client_secret": "Secret associé à ce client OAuth. Cette intégration ne fournit pas de clé."
+          "password": "Mot de passe de ce compte."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Paramètres avancés",
+            "description": "Laisse ces champs vides pour conserver le client OAuth déjà configuré.",
+            "data": {
+              "client_id": "Identifiant du client OAuth",
+              "client_secret": "Secret du client OAuth",
+              "credentials_file": "Importer un fichier JSON local"
+            },
+            "data_description": {
+              "client_id": "Identifiant du client OAuth autorisé à lire tes données Intuis.",
+              "client_secret": "Secret associé à ce client OAuth. Cette intégration ne fournit pas de clé.",
+              "credentials_file": "Le fichier peut contenir le client OAuth seul ou les quatre identifiants. Laisse vides les champs déjà inclus. Home Assistant supprime la copie importée après lecture."
+            }
+          }
         }
       },
       "home": {
@@ -28,34 +40,54 @@
       },
       "reauth_confirm": {
         "title": "Rétablir la connexion",
-        "description": "Renseigne à nouveau les quatre champs pour la maison déjà configurée.",
+        "description": "Saisis ton e-mail et ton mot de passe pour la même maison. Le client OAuth enregistré sera réutilisé. Tu peux le remplacer dans les paramètres avancés.",
         "data": {
           "username": "Adresse e-mail",
-          "password": "Mot de passe",
-          "client_id": "Identifiant du client OAuth",
-          "client_secret": "Secret du client OAuth"
+          "password": "Mot de passe"
         },
         "data_description": {
           "username": "Adresse du compte Intuis Connect.",
-          "password": "Mot de passe de ce compte.",
-          "client_id": "Identifiant du client OAuth autorisé à lire tes données Intuis.",
-          "client_secret": "Secret associé à ce client OAuth. Cette intégration ne fournit pas de clé."
+          "password": "Mot de passe de ce compte."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Paramètres avancés",
+            "description": "Laisse ces champs vides pour conserver le client OAuth déjà configuré.",
+            "data": {
+              "client_id": "Identifiant du client OAuth",
+              "client_secret": "Secret du client OAuth"
+            },
+            "data_description": {
+              "client_id": "Identifiant du client OAuth autorisé à lire tes données Intuis.",
+              "client_secret": "Secret associé à ce client OAuth. Cette intégration ne fournit pas de clé."
+            }
+          }
         }
       },
       "reconfigure": {
         "title": "Modifier les identifiants Intuis",
-        "description": "Saisis les quatre champs pour la même maison. Les informations existantes sont conservées si la connexion échoue.",
+        "description": "Saisis ton e-mail et ton mot de passe pour la même maison. Le client OAuth enregistré sera réutilisé. Tu peux le remplacer dans les paramètres avancés.",
         "data": {
           "username": "Adresse e-mail",
-          "password": "Mot de passe",
-          "client_id": "Identifiant du client OAuth",
-          "client_secret": "Secret du client OAuth"
+          "password": "Mot de passe"
         },
         "data_description": {
           "username": "Adresse du compte Intuis Connect.",
-          "password": "Mot de passe de ce compte.",
-          "client_id": "Identifiant du client OAuth autorisé à lire tes données Intuis.",
-          "client_secret": "Secret associé à ce client OAuth. Cette intégration ne fournit pas de clé."
+          "password": "Mot de passe de ce compte."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Paramètres avancés",
+            "description": "Laisse ces champs vides pour conserver le client OAuth déjà configuré.",
+            "data": {
+              "client_id": "Identifiant du client OAuth",
+              "client_secret": "Secret du client OAuth"
+            },
+            "data_description": {
+              "client_id": "Identifiant du client OAuth autorisé à lire tes données Intuis.",
+              "client_secret": "Secret associé à ce client OAuth. Cette intégration ne fournit pas de clé."
+            }
+          }
         }
       }
     },
@@ -64,7 +96,9 @@
       "invalid_auth": "Le serveur a refusé la connexion. Vérifie le compte et le client OAuth.",
       "no_home": "Aucune maison avec une seule passerelle NMG et des pièces compatibles.",
       "wrong_home": "Le compte ne donne pas accès à la maison configurée.",
-      "missing_fields": "Renseigne les quatre champs."
+      "missing_fields": "Renseigne ton e-mail et ton mot de passe.",
+      "missing_oauth": "Ouvre les paramètres avancés pour configurer le client OAuth une première fois.",
+      "invalid_input": "Vérifie les paires de champs et le format du fichier JSON. Renseigne chaque valeur une seule fois et sélectionne à nouveau le fichier si nécessaire."
     },
     "abort": {
       "already_configured": "Cette maison est déjà configurée.",

@@ -4,18 +4,30 @@
     "step": {
       "user": {
         "title": "Connect to Intuis Connect",
-        "description": "Enter all four fields. The integration requests read access only. Home Assistant stores these details in your configuration.",
+        "description": "Enter your Intuis Connect account details. On first setup, open Advanced if your OAuth client is not yet configured. Read access only.",
         "data": {
           "username": "Email",
-          "password": "Password",
-          "client_id": "OAuth client ID",
-          "client_secret": "OAuth client secret"
+          "password": "Password"
         },
         "data_description": {
           "username": "Email address for your Intuis Connect account.",
-          "password": "Password for this account.",
-          "client_id": "ID of the OAuth client authorized to read your Intuis data.",
-          "client_secret": "Secret for that OAuth client. This integration does not include a key."
+          "password": "Password for this account."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced",
+            "description": "Leave these fields blank to use the configured OAuth client.",
+            "data": {
+              "client_id": "OAuth client ID",
+              "client_secret": "OAuth client secret",
+              "credentials_file": "Import a local JSON file"
+            },
+            "data_description": {
+              "client_id": "ID of the OAuth client authorized to read your Intuis data.",
+              "client_secret": "Secret for that OAuth client. This integration does not include a key.",
+              "credentials_file": "Supply the OAuth pair or all four credentials. Leave included fields blank. Home Assistant removes the uploaded copy after reading."
+            }
+          }
         }
       },
       "home": {
@@ -28,34 +40,54 @@
       },
       "reauth_confirm": {
         "title": "Reconnect to Intuis",
-        "description": "Enter all four fields again for the configured home.",
+        "description": "Enter your email and password for the same home. To replace the saved OAuth client, use Advanced.",
         "data": {
           "username": "Email",
-          "password": "Password",
-          "client_id": "OAuth client ID",
-          "client_secret": "OAuth client secret"
+          "password": "Password"
         },
         "data_description": {
           "username": "Email address for your Intuis Connect account.",
-          "password": "Password for this account.",
-          "client_id": "ID of the OAuth client authorized to read your Intuis data.",
-          "client_secret": "Secret for that OAuth client. This integration does not include a key."
+          "password": "Password for this account."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced",
+            "description": "Leave these fields blank to use the configured OAuth client.",
+            "data": {
+              "client_id": "OAuth client ID",
+              "client_secret": "OAuth client secret"
+            },
+            "data_description": {
+              "client_id": "ID of the OAuth client authorized to read your Intuis data.",
+              "client_secret": "Secret for that OAuth client. This integration does not include a key."
+            }
+          }
         }
       },
       "reconfigure": {
         "title": "Change Intuis credentials",
-        "description": "Enter all four fields for the same home. If the connection fails, your current settings are kept.",
+        "description": "Enter your email and password for the same home. To replace the saved OAuth client, use Advanced.",
         "data": {
           "username": "Email",
-          "password": "Password",
-          "client_id": "OAuth client ID",
-          "client_secret": "OAuth client secret"
+          "password": "Password"
         },
         "data_description": {
           "username": "Email address for your Intuis Connect account.",
-          "password": "Password for this account.",
-          "client_id": "ID of the OAuth client authorized to read your Intuis data.",
-          "client_secret": "Secret for that OAuth client. This integration does not include a key."
+          "password": "Password for this account."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced",
+            "description": "Leave these fields blank to use the configured OAuth client.",
+            "data": {
+              "client_id": "OAuth client ID",
+              "client_secret": "OAuth client secret"
+            },
+            "data_description": {
+              "client_id": "ID of the OAuth client authorized to read your Intuis data.",
+              "client_secret": "Secret for that OAuth client. This integration does not include a key."
+            }
+          }
         }
       }
     },
@@ -64,7 +96,9 @@
       "invalid_auth": "Check your account and OAuth client credentials.",
       "no_home": "No supported home with one NMG gateway and named rooms.",
       "wrong_home": "Account cannot access this home.",
-      "missing_fields": "Fill in all four fields."
+      "missing_fields": "Enter your email and password.",
+      "missing_oauth": "Open Advanced to configure the OAuth client for the first time.",
+      "invalid_input": "Check the field pairs and JSON format. Enter each value only once and reselect the file if needed."
     },
     "abort": {
       "already_configured": "This home is already configured.",

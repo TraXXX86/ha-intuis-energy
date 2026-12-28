@@ -42,6 +42,7 @@ class IntuisClient:
             for k in ("username", "password", "client_id", "client_secret")
         }
         self._token: str | None = None
+        self._refresh_token: str | None = None
         self._expires = self._retry_after = 0.0
 
     async def _request(self, path: str, *, form=None, body=None) -> dict:
@@ -75,27 +76,52 @@ class IntuisClient:
                 result = await response.json(content_type=None)
         except (aiohttp.ClientError, TimeoutError, ValueError) as err:
             raise ApiError("Cannot read Intuis response") from err
+        if isinstance(result, dict) and form and result.get("error") == "invalid_grant":
+            raise LoginError
         if not isinstance(result, dict) or result.get("error"):
             raise ApiError("Intuis returned an error")
         return result
 
     async def _login(self) -> None:
-        result = await self._request(
-            "/oauth2/token",
-            form={
-                **self._credentials,
-                "grant_type": "password",
-                "scope": "read_muller",
-                "user_prefix": "muller",
-            },
-        )
-        if not result.get("access_token"):
+        """Prefer renewal. Never send the account password with a refresh token."""
+        result = None
+        if self._refresh_token:
+            try:
+                result = await self._request(
+                    "/oauth2/token",
+                    form={
+                        "grant_type": "refresh_token",
+                        "refresh_token": self._refresh_token,
+                        "client_id": self._credentials["client_id"],
+                        "client_secret": self._credentials["client_secret"],
+                        "user_prefix": "muller",
+                    },
+                )
+            except LoginError:
+                self._refresh_token = None
+        if result is None:
+            result = await self._request(
+                "/oauth2/token",
+                form={
+                    **self._credentials,
+                    "grant_type": "password",
+                    "scope": "read_muller",
+                    "user_prefix": "muller",
+                },
+            )
+        if (
+            not isinstance(result.get("access_token"), str)
+            or not result["access_token"]
+        ):
             raise LoginError
         try:
             lifetime = int(result["expires_in"])
         except (KeyError, TypeError, ValueError) as err:
             raise InvalidData("Invalid token lifetime") from err
         self._token = result["access_token"]
+        refresh = result.get("refresh_token")
+        if isinstance(refresh, str) and refresh:
+            self._refresh_token = refresh
         self._expires = time.monotonic() + max(0, lifetime - 300)
 
     async def _authorized(self, path: str, body=None) -> dict:

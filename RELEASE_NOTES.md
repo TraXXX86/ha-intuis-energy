@@ -1,15 +1,13 @@
-## Intuis Énergie · Première bêta
+## Bêta 2 · Connexion simplifiée
 
-- Suivi des kWh par pièce, heures pleines et heures creuses comprises.
-- Connexion et modification des identifiants depuis Home Assistant, en français et en anglais.
-- Import horaire facultatif dans le tableau Énergie, avec reprise des corrections et contrôle des cumuls.
+- Après la première configuration du client OAuth, saisis uniquement ton e-mail et ton mot de passe. Les paramètres avancés permettent de changer de client ou d’importer un fichier JSON à la première connexion.
+- Les jetons sont renouvelés en mémoire. Aucun identifiant de client OAuth n’est distribué.
+- Les entrées de la bêta 1 restent compatibles. L’import horaire est facultatif. Pour le tableau Énergie, sélectionne uniquement les statistiques horaires par pièce dans les appareils individuels.
 
-[Guide d’installation](https://github.com/TraXXX86/ha-intuis-energy/blob/v0.1.0b1/README.md) · [Ajouter à HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=TraXXX86&repository=ha-intuis-energy&category=integration)
+[Guide et installation](https://github.com/TraXXX86/ha-intuis-energy/blob/v0.1.0b2/README.md) · [Ouvrir dans Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=TraXXX86&repository=ha-intuis-energy&category=integration)
 
-Home Assistant 2026.12.2 minimum. Prévoir un compte Intuis Connect, un identifiant et un secret de client OAuth autorisé. L’import horaire est désactivé au départ. Le dernier créneau reste provisoire.
+## Beta 2 · Simpler sign-in
 
-## English
+After the initial OAuth setup, use your email and password. Advanced settings support manual client configuration and a one-time JSON import. Access tokens renew in memory. No client secrets are bundled. Existing beta 1 entries remain compatible.
 
-First community beta for single-gateway Intuis Connect homes with dual-rate electricity. Includes room energy sensors, credential setup and optional hourly statistics with correction handling. Home Assistant 2026.12.2 or later and your own authorized OAuth client credentials are required.
-
-[English guide](https://github.com/TraXXX86/ha-intuis-energy/blob/v0.1.0b1/README.en.md) · For manual installation, extract **intuis-energy-0.1.0b1.zip** into the Home Assistant configuration directory and restart.
+[English guide](https://github.com/TraXXX86/ha-intuis-energy/blob/v0.1.0b2/README.en.md) · For manual installation, extract **intuis-energy-0.1.0b2.zip** into the Home Assistant configuration directory and restart.

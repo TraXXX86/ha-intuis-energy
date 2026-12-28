@@ -2,7 +2,7 @@
 
 # Intuis Énergie
 
-[English documentation](README.en.md) · [Première bêta](https://github.com/TraXXX86/ha-intuis-energy/releases/tag/v0.1.0b1) · [Licence MIT](LICENSE)
+[English documentation](README.en.md) · [Bêta 2](https://github.com/TraXXX86/ha-intuis-energy/releases/tag/v0.1.0b2) · [Licence MIT](LICENSE)
 
 Suis la consommation électrique de tes radiateurs Intuis Connect par pièce dans Home Assistant. L’intégration lit les heures pleines et les heures creuses. Elle fonctionne sans Node-RED et laisse les thermostats existants piloter le chauffage.
 
@@ -14,32 +14,31 @@ Suis la consommation électrique de tes radiateurs Intuis Connect par pièce dan
 - Une maison Intuis Connect avec une passerelle NMG et des pièces nommées. Vérifier la compatibilité pour les installations à plusieurs passerelles ou les autres contrats tarifaires avant utilisation.
 - Ton compte Intuis Connect **et** un identifiant et un secret de client OAuth autorisé à lire tes données. Ces deux valeurs sont distinctes de tes identifiants de connexion. Si tu ne disposes pas de ce client, le compte seul ne permet pas de configurer cette bêta. Aucune clé n’est distribuée.
 
-## Installation avec HACS
+## Installation avec Marketplace (anciennement HACS)
 
-[Ajouter ce dépôt à HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=TraXXX86&repository=ha-intuis-energy&category=integration)
+[Ouvrir dans Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=TraXXX86&repository=ha-intuis-energy&category=integration)
 
-1. Dans HACS, ouvre le menu **⋮ → Dépôts personnalisés**. Ajoute `https://github.com/TraXXX86/ha-intuis-energy` en catégorie **Intégration**.
-2. Ouvre **Intuis Énergie**, puis **Télécharger**. Affiche les versions bêta si nécessaire et sélectionne `v0.1.0b1`. Si le sélecteur ne propose pas cette préversion, utilise l’installation manuelle ci-dessous.
+1. Dans **Paramètres → Marketplace**, ouvre **Ajouter grâce à un lien**. Ajoute `https://github.com/TraXXX86/ha-intuis-energy` en catégorie **Intégration**.
+2. Ouvre **Intuis Énergie**, puis **Télécharger**. Affiche les versions bêta si nécessaire et sélectionne `v0.1.0b2`. Si le sélecteur ne propose pas cette préversion, utilise l’installation manuelle ci-dessous.
 3. Redémarre Home Assistant.
 
 ### Installation manuelle
 
-Télécharge [intuis-energy-0.1.0b1.zip](https://github.com/TraXXX86/ha-intuis-energy/releases/download/v0.1.0b1/intuis-energy-0.1.0b1.zip). Décompresse ce fichier à la racine du dossier de configuration de Home Assistant. Vérifie que le fichier `/config/custom_components/intuis_energy/manifest.json` existe, puis redémarre.
+Télécharge [intuis-energy-0.1.0b2.zip](https://github.com/TraXXX86/ha-intuis-energy/releases/download/v0.1.0b2/intuis-energy-0.1.0b2.zip). Décompresse ce fichier à la racine du dossier de configuration de Home Assistant. Vérifie que le fichier `/config/custom_components/intuis_energy/manifest.json` existe, puis redémarre.
 
 ## Connexion
 
 Ouvre **Paramètres → Appareils et services → Ajouter une intégration → Intuis Énergie**.
 
-| Champ | Valeur à saisir |
-| --- | --- |
-| Adresse e-mail | Adresse du compte Intuis Connect |
-| Mot de passe | Mot de passe de ce compte |
-| Identifiant du client OAuth | Identifiant du client autorisé |
-| Secret du client OAuth | Secret associé au même client |
+Entre ton **adresse e-mail** et ton **mot de passe** Intuis Connect. Pour une première connexion, choisis une façon de fournir le client OAuth.
 
-Le formulaire masque les trois derniers champs. Home Assistant conserve ces valeurs dans sa configuration. Protège les sauvegardes. L’intégration se connecte au service Intuis avec le droit de lecture `read_muller`. Ne partage jamais les informations de connexion dans un ticket ou une capture d’écran.
+- Dans **Paramètres avancés**, saisis l’identifiant du client et le secret associé. Ces deux champs et le mot de passe sont masqués.
+- Si le client est déjà configuré dans `/config/intuis_energy.local.json`, laisse les paramètres avancés vides. Ce fichier JSON accepte uniquement les deux clés `client_id` et `client_secret`.
+- Pour migrer une configuration, tu peux aussi importer un fichier JSON dans les paramètres avancés. Il contient les deux clés OAuth et, si tu le souhaites, les deux clés `username` et `password`. Laisse vides les champs inclus dans le fichier. Home Assistant supprime la copie importée après lecture. Supprime ensuite le fichier temporaire d’origine.
 
-Choisis ta maison et laisse **Importer les statistiques horaires dans Recorder** désactivé pour commencer. Pour changer tes identifiants, ouvre **⋮ → Reconfigurer** sur l’entrée existante et saisis de nouveau les quatre valeurs. La maison doit rester la même. En cas d’échec, les anciens paramètres sont conservés.
+Choisis ta maison. Laisse l’import horaire désactivé jusqu’au contrôle des capteurs. Home Assistant conserve les quatre valeurs dans sa configuration locale. Protège la configuration et ses sauvegardes. Ne publie jamais de fichier d’identifiants. Le client demande uniquement `read_muller`. Il conserve les jetons en mémoire, tente de les renouveler avant expiration et utilise le mot de passe au démarrage ou si le renouvellement est indisponible ou refusé.
+
+Pour changer de mot de passe, ouvre **⋮ → Reconfigurer** sur l’entrée existante. Le client OAuth est réutilisé sauf si tu le remplaces dans les paramètres avancés. La maison doit rester la même. En cas d’échec, les anciens paramètres sont conservés.
 
 ## Lire les capteurs
 
@@ -62,7 +61,7 @@ Par exemple, une mesure horodatée à 9 h 30 couvre 9 h à 10 h. Le service peut
 
 L’import attend une mesure plus récente et au moins 15 minutes après la fin de chaque heure. Les heures sont indexées en UTC. Le calcul relit le jour courant et les deux jours précédents, remplace les valeurs corrigées, recalcule les cumuls suivants et vérifie leur enregistrement. Une interruption peut déclencher une relecture supplémentaire par périodes de sept jours. Une correction plus ancienne que la fenêtre de relecture peut nécessiter un rattrapage manuel.
 
-Désactiver l’import arrête les futures écritures et préserve les statistiques existantes. Pour retirer l’intégration, supprime l’entrée dans Home Assistant puis désinstalle le composant depuis HACS ou retire son dossier et redémarre.
+Désactiver l’import arrête les futures écritures et préserve les statistiques existantes. Pour retirer l’intégration, supprime l’entrée dans Home Assistant puis désinstalle le composant depuis Marketplace ou retire son dossier et redémarre.
 
 ## Contribuer
 

@@ -1,6 +1,6 @@
 # Intuis Énergie for Home Assistant
 
-[Documentation en français](README.md) · [Beta 1](https://github.com/TraXXX86/ha-intuis-energy/releases/tag/v0.1.0b1) · [MIT license](LICENSE)
+[Documentation en français](README.md) · [Beta 2](https://github.com/TraXXX86/ha-intuis-energy/releases/tag/v0.1.0b2) · [MIT license](LICENSE)
 
 Track electricity use per Intuis Connect room, including peak and off-peak energy. This community integration reads the Intuis cloud API. It leaves heater control to your existing thermostats. No Node-RED installation is required.
 
@@ -12,18 +12,21 @@ Track electricity use per Intuis Connect room, including peak and off-peak energ
 
 ## Installation
 
-[Open in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=TraXXX86&repository=ha-intuis-energy&category=integration) or open **HACS → ⋮ → Custom repositories**. Add `https://github.com/TraXXX86/ha-intuis-energy` as an **Integration**. Find **Intuis Énergie**, download `v0.1.0b1` and restart Home Assistant. Show beta versions if needed.
+[Open in Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=TraXXX86&repository=ha-intuis-energy&category=integration) or open **Settings → Marketplace (formerly HACS) → Add from link**. Add `https://github.com/TraXXX86/ha-intuis-energy` as an **Integration**. Find **Intuis Énergie**, download `v0.1.0b2` and restart Home Assistant. Show beta versions if needed.
 
-If the pre-release is unavailable in the picker, download [intuis-energy-0.1.0b1.zip](https://github.com/TraXXX86/ha-intuis-energy/releases/download/v0.1.0b1/intuis-energy-0.1.0b1.zip) and extract it into your Home Assistant configuration directory. Check for `/config/custom_components/intuis_energy/manifest.json` and restart.
+If the pre-release is unavailable in the picker, download [intuis-energy-0.1.0b2.zip](https://github.com/TraXXX86/ha-intuis-energy/releases/download/v0.1.0b2/intuis-energy-0.1.0b2.zip) and extract it into your Home Assistant configuration directory. Check for `/config/custom_components/intuis_energy/manifest.json` and restart.
 
 ## Configuration
 
 1. Open **Settings → Devices & services → Add integration → Intuis Énergie**.
-2. Enter the Intuis email, account password, OAuth client ID and OAuth client secret. The last three fields are masked. Home Assistant stores all four values locally. Protect your configuration and backups, and keep credentials out of support requests.
-3. Select a home. Leave **Import hourly statistics into Recorder** off until you have compared the sensor values with the Intuis application.
-4. To update the credentials, open **⋮ → Reconfigure** on the entry. Re-enter all four values. They must provide access to the same home. Failed authentication preserves the previous settings.
+2. Enter your Intuis email and password. On first setup, use **Advanced** to supply the OAuth ID and secret unless already configured in `/config/intuis_energy.local.json`. This optional JSON file accepts just `client_id` and `client_secret`.
+3. Alternatively, import a JSON file in **Advanced**. Supply the two OAuth keys and optionally both `username` and `password`. Leave imported fields blank. Home Assistant removes the uploaded copy after reading. Delete the temporary original too.
+4. Choose a home. Keep hourly statistics off until you have checked the sensors. The four values are stored in the local Home Assistant entry. Protect your configuration and backups. Never publish credentials.
+5. For **⋮ → Reconfigure** or reauthentication, enter your email and password. Advanced fields can replace the saved OAuth pair. Failed login or a different home leaves the original settings in place.
 
-### Sensors and Energy dashboard
+Tokens are held in memory. The client uses the password at startup and when a refresh token is unavailable or rejected. A temporary service failure during renewal does not trigger a password retry.
+
+## Sensors and Energy dashboard
 
 Each room provides a provisional daily energy sensor in kWh and a latest measurement timestamp. All heaters in the same room share one measurement. The timestamp marks the middle of the hour. The `derniere_lecture` attribute records when the service was polled. An explicitly reported zero counts. Missing readings stay unknown.
 
@@ -31,7 +34,7 @@ Open **Configure** to set a polling interval of 15 to 360 minutes (default 15) a
 
 The integration uses the read-only `read_muller` scope and one grouped request for both tariffs. The server may publish several hours together and revise earlier values. The last interval is held until a later sample is available and the hour has ended at least 15 minutes ago. UTC hour keys preserve local clock changes. The integration revisits today and the two previous local days, rebuilds affected cumulative values and verifies them in Recorder. Older corrections can require manual recovery. During a long outage, an additional request can recover up to seven days per cycle.
 
-Disabling import stops future writes and retains existing statistics. To uninstall, remove the entry, uninstall the component in HACS or remove its directory, then restart Home Assistant.
+Disabling import stops future writes and retains existing statistics. To uninstall, remove the entry, uninstall the component in Marketplace or remove its directory, then restart Home Assistant.
 
 ## Development
 
