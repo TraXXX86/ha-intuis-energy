@@ -1,0 +1,97 @@
+{
+  "title": "Intuis Énergie",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connexion à Intuis Connect",
+        "description": "Saisis les quatre champs. Seul un accès en lecture est demandé. Home Assistant conserve ces informations dans sa configuration.",
+        "data": {
+          "username": "Adresse e-mail",
+          "password": "Mot de passe",
+          "client_id": "Identifiant du client OAuth",
+          "client_secret": "Secret du client OAuth"
+        },
+        "data_description": {
+          "username": "Adresse du compte Intuis Connect.",
+          "password": "Mot de passe de ce compte.",
+          "client_id": "Identifiant du client OAuth autorisé à lire tes données Intuis.",
+          "client_secret": "Secret associé à ce client OAuth. Cette intégration ne fournit pas de clé."
+        }
+      },
+      "home": {
+        "title": "Choisir la maison",
+        "description": "Le nombre de pièces apparaît entre parenthèses. Tu peux activer l’import des heures closes après avoir contrôlé les capteurs.",
+        "data": {
+          "home_id": "Maison",
+          "hourly_statistics": "Importer les statistiques horaires dans Recorder"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Rétablir la connexion",
+        "description": "Renseigne à nouveau les quatre champs pour la maison déjà configurée.",
+        "data": {
+          "username": "Adresse e-mail",
+          "password": "Mot de passe",
+          "client_id": "Identifiant du client OAuth",
+          "client_secret": "Secret du client OAuth"
+        },
+        "data_description": {
+          "username": "Adresse du compte Intuis Connect.",
+          "password": "Mot de passe de ce compte.",
+          "client_id": "Identifiant du client OAuth autorisé à lire tes données Intuis.",
+          "client_secret": "Secret associé à ce client OAuth. Cette intégration ne fournit pas de clé."
+        }
+      },
+      "reconfigure": {
+        "title": "Modifier les identifiants Intuis",
+        "description": "Saisis les quatre champs pour la même maison. Les informations existantes sont conservées si la connexion échoue.",
+        "data": {
+          "username": "Adresse e-mail",
+          "password": "Mot de passe",
+          "client_id": "Identifiant du client OAuth",
+          "client_secret": "Secret du client OAuth"
+        },
+        "data_description": {
+          "username": "Adresse du compte Intuis Connect.",
+          "password": "Mot de passe de ce compte.",
+          "client_id": "Identifiant du client OAuth autorisé à lire tes données Intuis.",
+          "client_secret": "Secret associé à ce client OAuth. Cette intégration ne fournit pas de clé."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossible de joindre Intuis ou de lire sa réponse.",
+      "invalid_auth": "Le serveur a refusé la connexion. Vérifie le compte et le client OAuth.",
+      "no_home": "Aucune maison avec une seule passerelle NMG et des pièces compatibles.",
+      "wrong_home": "Le compte ne donne pas accès à la maison configurée.",
+      "missing_fields": "Renseigne les quatre champs."
+    },
+    "abort": {
+      "already_configured": "Cette maison est déjà configurée.",
+      "reauth_successful": "Connexion rétablie.",
+      "reconfigure_successful": "Identifiants mis à jour."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Collecte et historique",
+        "description": "Une lecture groupée pour toutes les pièces. L’import conserve les statistiques existantes à la désactivation.",
+        "data": {
+          "poll_minutes": "Intervalle entre lectures en minutes (15 à 360)",
+          "hourly_statistics": "Importer les statistiques horaires dans Recorder"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "daily": {
+        "name": "Énergie du jour"
+      },
+      "latest": {
+        "name": "Dernière mesure Intuis"
+      }
+    }
+  }
+}

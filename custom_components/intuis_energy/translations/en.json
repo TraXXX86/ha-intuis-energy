@@ -1,0 +1,97 @@
+{
+  "title": "Intuis Énergie",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Intuis Connect",
+        "description": "Enter all four fields. The integration requests read access only. Home Assistant stores these details in your configuration.",
+        "data": {
+          "username": "Email",
+          "password": "Password",
+          "client_id": "OAuth client ID",
+          "client_secret": "OAuth client secret"
+        },
+        "data_description": {
+          "username": "Email address for your Intuis Connect account.",
+          "password": "Password for this account.",
+          "client_id": "ID of the OAuth client authorized to read your Intuis data.",
+          "client_secret": "Secret for that OAuth client. This integration does not include a key."
+        }
+      },
+      "home": {
+        "title": "Choose a home",
+        "description": "Room count is shown in parentheses. Hourly import can be enabled later, after reviewing the sensors.",
+        "data": {
+          "home_id": "Home",
+          "hourly_statistics": "Import hourly statistics into Recorder"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reconnect to Intuis",
+        "description": "Enter all four fields again for the configured home.",
+        "data": {
+          "username": "Email",
+          "password": "Password",
+          "client_id": "OAuth client ID",
+          "client_secret": "OAuth client secret"
+        },
+        "data_description": {
+          "username": "Email address for your Intuis Connect account.",
+          "password": "Password for this account.",
+          "client_id": "ID of the OAuth client authorized to read your Intuis data.",
+          "client_secret": "Secret for that OAuth client. This integration does not include a key."
+        }
+      },
+      "reconfigure": {
+        "title": "Change Intuis credentials",
+        "description": "Enter all four fields for the same home. If the connection fails, your current settings are kept.",
+        "data": {
+          "username": "Email",
+          "password": "Password",
+          "client_id": "OAuth client ID",
+          "client_secret": "OAuth client secret"
+        },
+        "data_description": {
+          "username": "Email address for your Intuis Connect account.",
+          "password": "Password for this account.",
+          "client_id": "ID of the OAuth client authorized to read your Intuis data.",
+          "client_secret": "Secret for that OAuth client. This integration does not include a key."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach Intuis or read the response.",
+      "invalid_auth": "Check your account and OAuth client credentials.",
+      "no_home": "No supported home with one NMG gateway and named rooms.",
+      "wrong_home": "Account cannot access this home.",
+      "missing_fields": "Fill in all four fields."
+    },
+    "abort": {
+      "already_configured": "This home is already configured.",
+      "reauth_successful": "Reconnected successfully.",
+      "reconfigure_successful": "Credentials updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Collection and history",
+        "description": "Disabling hourly imports preserves existing data.",
+        "data": {
+          "poll_minutes": "Polling interval in minutes (15 to 360)",
+          "hourly_statistics": "Import hourly statistics into Recorder"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "daily": {
+        "name": "Energy today"
+      },
+      "latest": {
+        "name": "Latest Intuis reading"
+      }
+    }
+  }
+}
