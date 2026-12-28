@@ -1,6 +1,7 @@
 {
   "domain": "intuis_energy",
   "name": "Intuis Énergie",
+  "categories": ["energy.meters_monitoring", "climate.thermostats_heating"],
   "codeowners": ["@TraXXX86"],
   "config_flow": true,
   "dependencies": ["recorder"],
