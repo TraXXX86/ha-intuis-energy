@@ -10,27 +10,41 @@ Track electricity use per Intuis Connect room, including peak and off-peak energ
 - A home with one NMG gateway and named rooms. The integration targets dual-rate energy measurements. Other tariffs and multi-gateway homes are unverified.
 - An Intuis Connect account and an authorized OAuth client ID and secret. An account alone is insufficient. No client credentials are bundled.
 
-## Installation
+If you already use Node-RED, check the parameters sent to `/oauth2/token` in your own Intuis flow. The OAuth pair may appear as `ClientId` and `ClientSecret`. If you only have an account, ask [Intuis support](https://intuis.fr/aide-contact) about read access before installing. We have not found a public client registration procedure.
 
-[Open in Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=TraXXX86&repository=ha-intuis-energy&category=integration) or open **Settings → Marketplace (formerly HACS) → Add from link**. Add `https://github.com/TraXXX86/ha-intuis-energy` as an **Integration**. Find **Intuis Énergie**, download `v0.1.0b2` and restart Home Assistant. Show beta versions if needed.
+## 1. Install in Marketplace
+
+1. [Open Intuis Énergie in Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=TraXXX86&repository=ha-intuis-energy&category=integration). Connect GitHub if prompted and confirm the custom repository. Alternatively, go to **Settings → Marketplace → Add from link** and paste `https://github.com/TraXXX86/ha-intuis-energy`.
+2. On the repository page, choose **⋮ → Install another version**, pick **v0.1.0b2** and select **Install**.
+3. Continue if the setup form opens. Otherwise, restart if prompted and [open the setup form](https://my.home-assistant.io/redirect/config_flow_start/?domain=intuis_energy) or go to **Settings → Devices & services → Add integration → Intuis Énergie**.
 
 If the pre-release is unavailable in the picker, download [intuis-energy-0.1.0b2.zip](https://github.com/TraXXX86/ha-intuis-energy/releases/download/v0.1.0b2/intuis-energy-0.1.0b2.zip) and extract it into your Home Assistant configuration directory. Check for `/config/custom_components/intuis_energy/manifest.json` and restart.
 
-## Configuration
+## 2. Sign in
 
-1. Open **Settings → Devices & services → Add integration → Intuis Énergie**.
-2. Enter your Intuis email and password. On first setup, use **Advanced** to supply the OAuth ID and secret unless already configured in `/config/intuis_energy.local.json`. This optional JSON file accepts just `client_id` and `client_secret`.
-3. Alternatively, import a JSON file in **Advanced**. Supply the two OAuth keys and optionally both `username` and `password`. Leave imported fields blank. Home Assistant removes the uploaded copy after reading. Delete the temporary original too.
-4. Choose a home. Keep hourly statistics off until you have checked the sensors. The four values are stored in the local Home Assistant entry. Protect your configuration and backups. Never publish credentials.
-5. For **⋮ → Reconfigure** or reauthentication, enter your email and password. Advanced fields can replace the saved OAuth pair. Failed login or a different home leaves the original settings in place.
+1. Enter your Intuis email and password. On first setup, use **Advanced** to supply the OAuth ID and secret unless already configured in `/config/intuis_energy.local.json`. This optional JSON file accepts just `client_id` and `client_secret`.
+2. Alternatively, import a JSON file in **Advanced**. Supply the two OAuth keys and optionally both `username` and `password`. Leave imported fields blank. Home Assistant removes the uploaded copy after reading. Delete the temporary original too.
+3. Choose a home. Keep hourly statistics off until you have checked the sensors. The four values are stored in the local Home Assistant entry. Protect your configuration and backups. Never publish credentials.
+4. For **⋮ → Reconfigure** or reauthentication, enter your email and password. Advanced fields can replace the saved OAuth pair. Failed login or a different home leaves the original settings in place.
 
 Tokens are held in memory. The client uses the password at startup and when a refresh token is unavailable or rejected. A temporary service failure during renewal does not trigger a password retry.
 
-## Sensors and Energy dashboard
+## 3. Check your sensors
 
-Each room provides a provisional daily energy sensor in kWh and a latest measurement timestamp. All heaters in the same room share one measurement. The timestamp marks the middle of the hour. The `derniere_lecture` attribute records when the service was polled. An explicitly reported zero counts. Missing readings stay unknown.
+Open **Intuis Énergie** under **Settings → Devices & services**. Each room has two sensors. **Energy today** shows provisional kWh since local midnight. **Latest Intuis reading** shows the time of the last measurement. All heaters in the same room share one measurement. The timestamp marks the middle of the hour. The `derniere_lecture` attribute records when the service was polled. An explicitly reported zero counts. Missing readings stay unknown.
 
-Open **Configure** to set a polling interval of 15 to 360 minutes (default 15) and enable optional hourly import. Recorder is required for this feature. Choose the `intuis_energy:energy_` statistics under **Individual devices** in the Energy dashboard after the first successful import. The timestamp sensor exposes each statistic ID. Select one series per room and exclude overlapping daily sensors or previous imports.
+Compare one room with the Intuis app over the same period, including both tariffs. You can stop here if you only need the sensors.
+
+## 4. Add rooms to the Energy dashboard
+
+1. Select **Configure** on the integration and enable **Import hourly statistics into Recorder**. Keep the 15-minute default to start. The interval can be set from 15 to 360 minutes.
+2. After the first import, go to **Energy → Edit dashboard → Electricity → Individual devices → Add device**.
+3. Search for `Intuis` under device energy consumption. Select **Intuis · room name · Énergie horaire**. Leave the power field blank and save. Repeat once per room.
+4. Check **Energy → Electricity**. Keep the whole-home meter under grid connections. To prevent double counting, exclude the daily sensor and any previous import for the same heaters.
+
+If only the daily sensors appear, check Recorder and the hourly import option. Look for `dernier_debut_importe` on **Latest Intuis reading** and reload the Energy page when a date appears. The `statistique_horaire` attribute identifies the correct series.
+
+## History and corrections
 
 The integration uses the read-only `read_muller` scope and one grouped request for both tariffs. The server may publish several hours together and revise earlier values. The last interval is held until a later sample is available and the hour has ended at least 15 minutes ago. UTC hour keys preserve local clock changes. The integration revisits today and the two previous local days, rebuilds affected cumulative values and verifies them in Recorder. Older corrections can require manual recovery. During a long outage, an additional request can recover up to seven days per cycle.
 

@@ -2,67 +2,64 @@
 
 # Intuis Énergie
 
-[English documentation](README.en.md) · [Bêta 2](https://github.com/TraXXX86/ha-intuis-energy/releases/tag/v0.1.0b2) · [Licence MIT](LICENSE)
+[English guide](README.en.md) · [Bêta 2](https://github.com/TraXXX86/ha-intuis-energy/releases/tag/v0.1.0b2) · [Licence MIT](LICENSE)
 
-Suis la consommation électrique de tes radiateurs Intuis Connect par pièce dans Home Assistant. L’intégration lit les heures pleines et les heures creuses. Elle fonctionne sans Node-RED et laisse les thermostats existants piloter le chauffage.
-
-**Version bêta communautaire.** Le service cloud Intuis peut changer ou publier des données tardives. Vérifie les capteurs avec ton application avant d’activer l’import dans le tableau Énergie.
+Suis la consommation de tes radiateurs Intuis Connect par pièce dans Home Assistant. Cette intégration communautaire fonctionne en lecture seule, sans Node-RED. Tes thermostats continuent de piloter le chauffage.
 
 ## Avant de commencer
 
-- Home Assistant **2026.12.2** ou version plus récente. Les tests de la bêta utilisent 2026.12.2.
-- Une maison Intuis Connect avec une passerelle NMG et des pièces nommées. Vérifier la compatibilité pour les installations à plusieurs passerelles ou les autres contrats tarifaires avant utilisation.
-- Ton compte Intuis Connect **et** un identifiant et un secret de client OAuth autorisé à lire tes données. Ces deux valeurs sont distinctes de tes identifiants de connexion. Si tu ne disposes pas de ce client, le compte seul ne permet pas de configurer cette bêta. Aucune clé n’est distribuée.
+Il te faut **Home Assistant 2026.12.2 ou plus récent** et une maison Intuis Connect avec **une seule passerelle NMG** et des pièces nommées. Cette bêta a été testée en heures pleines et heures creuses.
 
-## Installation avec Marketplace (anciennement HACS)
+**L’e-mail et le mot de passe suffisent-ils ?** Oui, si le client OAuth est déjà configuré. Sinon, il te faut aussi un identifiant et un secret qui permettent à l’intégration de lire tes données Intuis. Aucune clé n’est fournie.
 
-[Ouvrir dans Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=TraXXX86&repository=ha-intuis-energy&category=integration)
-
-1. Dans **Paramètres → Marketplace**, ouvre **Ajouter grâce à un lien**. Ajoute `https://github.com/TraXXX86/ha-intuis-energy` en catégorie **Intégration**.
-2. Ouvre **Intuis Énergie**, puis **Télécharger**. Affiche les versions bêta si nécessaire et sélectionne `v0.1.0b2`. Si le sélecteur ne propose pas cette préversion, utilise l’installation manuelle ci-dessous.
-3. Redémarre Home Assistant.
-
-### Installation manuelle
-
-Télécharge [intuis-energy-0.1.0b2.zip](https://github.com/TraXXX86/ha-intuis-energy/releases/download/v0.1.0b2/intuis-energy-0.1.0b2.zip). Décompresse ce fichier à la racine du dossier de configuration de Home Assistant. Vérifie que le fichier `/config/custom_components/intuis_energy/manifest.json` existe, puis redémarre.
-
-## Connexion
-
-Ouvre **Paramètres → Appareils et services → Ajouter une intégration → Intuis Énergie**.
-
-Entre ton **adresse e-mail** et ton **mot de passe** Intuis Connect. Pour une première connexion, choisis une façon de fournir le client OAuth.
-
-- Dans **Paramètres avancés**, saisis l’identifiant du client et le secret associé. Ces deux champs et le mot de passe sont masqués.
-- Si le client est déjà configuré dans `/config/intuis_energy.local.json`, laisse les paramètres avancés vides. Ce fichier JSON accepte uniquement les deux clés `client_id` et `client_secret`.
-- Pour migrer une configuration, tu peux aussi importer un fichier JSON dans les paramètres avancés. Il contient les deux clés OAuth et, si tu le souhaites, les deux clés `username` et `password`. Laisse vides les champs inclus dans le fichier. Home Assistant supprime la copie importée après lecture. Supprime ensuite le fichier temporaire d’origine.
-
-Choisis ta maison. Laisse l’import horaire désactivé jusqu’au contrôle des capteurs. Home Assistant conserve les quatre valeurs dans sa configuration locale. Protège la configuration et ses sauvegardes. Ne publie jamais de fichier d’identifiants. Le client demande uniquement `read_muller`. Il conserve les jetons en mémoire, tente de les renouveler avant expiration et utilise le mot de passe au démarrage ou si le renouvellement est indisponible ou refusé.
-
-Pour changer de mot de passe, ouvre **⋮ → Reconfigurer** sur l’entrée existante. Le client OAuth est réutilisé sauf si tu le remplaces dans les paramètres avancés. La maison doit rester la même. En cas d’échec, les anciens paramètres sont conservés.
-
-## Lire les capteurs
-
-Chaque pièce Intuis fournit deux capteurs. Si plusieurs radiateurs partagent une même pièce, la mesure les regroupe.
-
-| Capteur | Interprétation |
+| Ta situation | Que préparer ? |
 | --- | --- |
-| Énergie du jour | Cumul provisoire en kWh depuis minuit local, avec détail par tarif et décompte des heures manquantes dans les attributs. |
-| Dernière mesure Intuis | Heure au milieu du dernier créneau transmis. L’attribut `derniere_lecture` indique quand l’intégration a interrogé le service. |
+| Tu as un client OAuth autorisé pour Intuis | Son identifiant `client_id` et son secret `client_secret`. |
+| Tu utilisais Node-RED | Dans ton propre flux Intuis, retrouve ces deux valeurs dans les paramètres envoyés à `/oauth2/token`. Elles peuvent s’appeler `ClientId` et `ClientSecret`. |
+| Tu as uniquement un compte Intuis Connect | Demande à [l’assistance Intuis](https://intuis.fr/aide-contact) si un accès en lecture est disponible pour toi. Nous n’avons pas identifié de procédure publique pour créer ce client. |
 
-Par exemple, une mesure horodatée à 9 h 30 couvre 9 h à 10 h. Le service peut la corriger plusieurs heures après sa première publication. Un créneau absent reste inconnu. Un zéro explicite est conservé.
+## 1. Installer avec Marketplace
 
-## Tableau Énergie
+1. [Ouvre Intuis Énergie dans Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=TraXXX86&repository=ha-intuis-energy&category=integration). Connecte GitHub si demandé et confirme l’ajout du dépôt personnalisé.
+2. Sur la fiche **Intuis Énergie**, ouvre **⋮ → Installer une autre version**. Sélectionne **v0.1.0b2** et clique sur **Installer**.
+3. Si le formulaire s’ouvre, continue directement. Sinon, redémarre Home Assistant si demandé, puis [ouvre le formulaire](https://my.home-assistant.io/redirect/config_flow_start/?domain=intuis_energy) ou va dans **Paramètres → Appareils et services → Ajouter une intégration → Intuis Énergie**.
 
-1. Compare les capteurs à l’application Intuis, sur la même période et avec les deux tarifs.
-2. Ouvre **Configurer** sur l’intégration et active l’import horaire. Recorder doit être actif. L’intervalle de consultation est réglable de 15 à 360 minutes, avec 15 minutes par défaut.
-3. Après la première synchronisation, sélectionne les séries **Intuis · pièce · Énergie horaire** dans les appareils individuels du tableau Énergie. Leur identifiant commence par `intuis_energy:energy_` et figure dans les attributs du capteur de dernière mesure.
+Si le premier lien ne fonctionne pas, ouvre **Paramètres → Marketplace → Ajouter grâce à un lien** et colle `https://github.com/TraXXX86/ha-intuis-energy`. [Marketplace](https://www.home-assistant.io/integrations/marketplace/) remplace HACS sur les versions compatibles.
 
-**Pour éviter un double comptage**, ajoute une seule série par pièce. Évite de cumuler les mêmes usages avec un capteur quotidien, un ancien import ou un autre cumul de chauffage.
+## 2. Connecter ton compte
 
-L’import attend une mesure plus récente et au moins 15 minutes après la fin de chaque heure. Les heures sont indexées en UTC. Le calcul relit le jour courant et les deux jours précédents, remplace les valeurs corrigées, recalcule les cumuls suivants et vérifie leur enregistrement. Une interruption peut déclencher une relecture supplémentaire par périodes de sept jours. Une correction plus ancienne que la fenêtre de relecture peut nécessiter un rattrapage manuel.
+1. Saisis ton **adresse e-mail** et ton **mot de passe** Intuis Connect.
+2. Dans **Paramètres avancés**, renseigne **Identifiant du client OAuth** et **Secret du client OAuth**. Laisse ces champs vides si ton client est déjà enregistré.
+3. Clique sur **Valider**, choisis ta maison et vérifie le nombre de pièces entre parenthèses. Laisse **Importer les statistiques horaires dans Recorder** décoché pendant la vérification. Valide et termine.
 
-Désactiver l’import arrête les futures écritures et préserve les statistiques existantes. Pour retirer l’intégration, supprime l’entrée dans Home Assistant puis désinstalle le composant depuis Marketplace ou retire son dossier et redémarre.
+Home Assistant conserve les identifiants localement. Protège tes sauvegardes et ne publie jamais tes identifiants.
 
-## Contribuer
+## 3. Vérifier les capteurs
 
-Les [tests](README.en.md#development) utilisent des données fictives. Pour signaler un problème, indique les versions, les étapes et le comportement attendu dans [Issues](https://github.com/TraXXX86/ha-intuis-energy/issues). Retire les noms de pièces, les identifiants et les données de consommation avant de partager un extrait de journal.
+Dans **Paramètres → Appareils et services → Intuis Énergie**, ouvre un appareil. Les radiateurs d’une même pièce sont regroupés.
+
+| Capteur | Ce que tu dois voir |
+| --- | --- |
+| **Énergie du jour** | Le cumul provisoire en kWh depuis minuit. Les attributs détaillent les deux tarifs. |
+| **Dernière mesure Intuis** | Le milieu du dernier créneau reçu. Une mesure à 9 h 30 couvre la période de 9 h à 10 h. |
+
+Compare une pièce avec l’application Intuis sur la même période, en additionnant les deux tarifs. Pour consulter uniquement les capteurs, tu peux t’arrêter ici.
+
+## 4. Ajouter les radiateurs au tableau Énergie
+
+1. Sur la fiche **Intuis Énergie**, clique sur **Configurer**. Coche **Importer les statistiques horaires dans Recorder** et valide. Garde l’intervalle de **15 minutes** pour commencer.
+2. Après le premier import, ouvre **Énergie → Modifier le tableau de bord → Électricité → Appareils électriques individuels → Ajouter un appareil**.
+3. Dans **Consommation de l’appareil**, recherche `Intuis`. Sélectionne **Intuis · nom de la pièce · Énergie horaire**. Laisse le champ de puissance vide et clique sur **Enregistrer**.
+4. Répète une fois par pièce. Vérifie le résultat dans **Énergie → Électricité → Appareils individuels**.
+
+**Pour éviter les doublons**, ajoute uniquement la série horaire de chaque pièce. Évite de cumuler cette série avec **Énergie du jour** ou un ancien relevé Node-RED des mêmes radiateurs. Garde ton compteur général dans les connexions au réseau.
+
+## Questions fréquentes
+
+**Pourquoi le tableau affiche-t-il moins que le capteur du jour ?** Intuis peut publier plusieurs heures ensemble. Pour la tranche de 9 h à 10 h, l’import attend au moins 10 h 15 **et** une mesure plus récente. Les corrections reçues lors de la relecture du jour et des deux jours précédents remplacent les valeurs concernées.
+
+**Je ne vois que « Énergie du jour ».** Vérifie que Recorder et l’import horaire sont actifs. Dans les attributs de **Dernière mesure Intuis**, cherche `dernier_debut_importe`. Si une date apparaît, recharge la page Énergie. L’attribut `statistique_horaire` indique la série à sélectionner.
+
+**J’ai changé de mot de passe.** Sur l’entrée existante, choisis **⋮ → Reconfigurer**. Saisis ton e-mail et ton nouveau mot de passe. Le client OAuth enregistré sera réutilisé.
+
+[Installation manuelle, import JSON et dépannage](https://github.com/TraXXX86/ha-intuis-energy/blob/main/docs/avance.md) · [Aide sur les appareils individuels](https://www.home-assistant.io/docs/energy/individual-devices/) · [Signaler un problème](https://github.com/TraXXX86/ha-intuis-energy/issues)
