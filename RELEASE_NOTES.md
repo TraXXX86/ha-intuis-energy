@@ -1,13 +1,17 @@
-## Bêta 2 · Connexion simplifiée
+## Intuis Énergie 1.0.0 · Première version stable
 
-- Après la première configuration du client OAuth, saisis uniquement ton e-mail et ton mot de passe. Les paramètres avancés permettent de changer de client ou d’importer un fichier JSON à la première connexion.
-- Les jetons sont renouvelés en mémoire. Aucun identifiant de client OAuth n’est distribué.
-- Les entrées de la bêta 1 restent compatibles. L’import horaire est facultatif. Pour le tableau Énergie, sélectionne uniquement les statistiques horaires par pièce dans les appareils individuels.
+Cette version reprend le code de la bêta 2. Elle suit la consommation des radiateurs Intuis Connect par pièce, sans modifier les consignes de chauffage.
 
-[Guide et installation](https://github.com/TraXXX86/ha-intuis-energy/blob/v0.1.0b2/README.md) · [Ouvrir dans Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=TraXXX86&repository=ha-intuis-energy&category=integration)
+- **Mise à jour depuis la bêta** — Mets à jour dans Marketplace ou HACS et conserve l’entrée existante. Les capteurs et les statistiques horaires gardent leurs identifiants. Redémarre Home Assistant si demandé.
+- **Tableau Énergie** — Active l’import horaire et sélectionne une série par pièce. Le capteur du jour inclut les valeurs provisoires. Les corrections remplacent les valeurs précédentes lors de la relecture du jour et des deux jours précédents.
+- **Première installation** — Home Assistant 2026.12.2 ou ultérieur, une passerelle NMG et un client OAuth autorisé sont nécessaires. Aucun secret n’est fourni.
 
-## Beta 2 · Simpler sign-in
+[Guide en français](https://github.com/TraXXX86/ha-intuis-energy/blob/v1.0.0/README.md) · [Ouvrir dans Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=TraXXX86&repository=ha-intuis-energy&category=integration)
 
-After the initial OAuth setup, use your email and password. Advanced settings support manual client configuration and a one-time JSON import. Access tokens renew in memory. No client secrets are bundled. Existing beta 1 entries remain compatible.
+## Intuis Énergie 1.0.0 · First stable release
 
-[English guide](https://github.com/TraXXX86/ha-intuis-energy/blob/v0.1.0b2/README.en.md) · For manual installation, extract **intuis-energy-0.1.0b2.zip** into the Home Assistant configuration directory and restart.
+This release promotes the beta 2 integration without changing its runtime behavior. Update in Marketplace or HACS and keep the existing entry and Energy dashboard configuration. The integration preserves sensor and statistic identifiers. Restart Home Assistant if prompted.
+
+Daily energy includes provisional values. Optional hourly statistics reconcile late corrections. New installations require Home Assistant 2026.12.2 or newer, one NMG gateway and an authorized OAuth client.
+
+[English guide](https://github.com/TraXXX86/ha-intuis-energy/blob/v1.0.0/README.en.md) · For manual installation, extract **intuis-energy-1.0.0.zip** into the Home Assistant configuration directory and restart.

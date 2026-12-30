@@ -2,13 +2,13 @@
 
 # Intuis Énergie
 
-[English guide](README.en.md) · [Bêta 2](https://github.com/TraXXX86/ha-intuis-energy/releases/tag/v0.1.0b2) · [Licence MIT](LICENSE)
+[English guide](README.en.md) · [Version stable 1.0.0](https://github.com/TraXXX86/ha-intuis-energy/releases/tag/v1.0.0) · [Licence MIT](LICENSE)
 
 Suis la consommation de tes radiateurs Intuis Connect par pièce dans Home Assistant. Cette intégration communautaire fonctionne en lecture seule, sans Node-RED. Tes thermostats continuent de piloter le chauffage.
 
 ## Avant de commencer
 
-Il te faut **Home Assistant 2026.12.2 ou plus récent** et une maison Intuis Connect avec **une seule passerelle NMG** et des pièces nommées. Cette bêta a été testée en heures pleines et heures creuses.
+Il te faut **Home Assistant 2026.12.2 ou plus récent** et une maison Intuis Connect avec **une seule passerelle NMG** et des pièces nommées. Cette version a été testée en heures pleines et heures creuses.
 
 **L’e-mail et le mot de passe suffisent-ils ?** Oui, si le client OAuth est déjà configuré. Sinon, il te faut aussi un identifiant et un secret qui permettent à l’intégration de lire tes données Intuis. Aucune clé n’est fournie.
 
@@ -18,10 +18,12 @@ Il te faut **Home Assistant 2026.12.2 ou plus récent** et une maison Intuis Con
 | Tu utilisais Node-RED | Dans ton propre flux Intuis, retrouve ces deux valeurs dans les paramètres envoyés à `/oauth2/token`. Elles peuvent s’appeler `ClientId` et `ClientSecret`. |
 | Tu as uniquement un compte Intuis Connect | Demande à [l’assistance Intuis](https://intuis.fr/aide-contact) si un accès en lecture est disponible pour toi. Nous n’avons pas identifié de procédure publique pour créer ce client. |
 
+**Déjà sur la bêta ?** Mets à jour Intuis Énergie depuis Marketplace ou HACS. Conserve l’entrée existante et les séries du tableau Énergie. Redémarre Home Assistant si la mise à jour le demande. La version 1.0.0 conserve le fonctionnement de la bêta 2 et les identifiants de tes capteurs.
+
 ## 1. Installer avec Marketplace
 
 1. [Ouvre Intuis Énergie dans Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=TraXXX86&repository=ha-intuis-energy&category=integration). Connecte GitHub si demandé et confirme l’ajout du dépôt personnalisé.
-2. Sur la fiche **Intuis Énergie**, ouvre **⋮ → Installer une autre version**. Sélectionne **v0.1.0b2** et clique sur **Installer**.
+2. Sur la fiche **Intuis Énergie**, sélectionne la version stable et clique sur **Installer**.
 3. Si le formulaire s’ouvre, continue directement. Sinon, redémarre Home Assistant si demandé, puis [ouvre le formulaire](https://my.home-assistant.io/redirect/config_flow_start/?domain=intuis_energy) ou va dans **Paramètres → Appareils et services → Ajouter une intégration → Intuis Énergie**.
 
 Si le premier lien ne fonctionne pas, ouvre **Paramètres → Marketplace → Ajouter grâce à un lien** et colle `https://github.com/TraXXX86/ha-intuis-energy`. [Marketplace](https://www.home-assistant.io/integrations/marketplace/) remplace HACS sur les versions compatibles.

@@ -1,24 +1,26 @@
 # Intuis Énergie for Home Assistant
 
-[Documentation en français](README.md) · [Beta 2](https://github.com/TraXXX86/ha-intuis-energy/releases/tag/v0.1.0b2) · [MIT license](LICENSE)
+[Documentation en français](README.md) · [Stable release 1.0.0](https://github.com/TraXXX86/ha-intuis-energy/releases/tag/v1.0.0) · [MIT license](LICENSE)
 
 Track electricity use per Intuis Connect room, including peak and off-peak energy. This community integration reads the Intuis cloud API. It leaves heater control to your existing thermostats. No Node-RED installation is required.
 
 ## Requirements
 
-- Home Assistant 2026.12.2 or newer. The beta was tested with 2026.12.2.
+- Home Assistant 2026.12.2 or newer. Tested with 2026.12.2.
 - A home with one NMG gateway and named rooms. The integration targets dual-rate energy measurements. Other tariffs and multi-gateway homes are unverified.
 - An Intuis Connect account and an authorized OAuth client ID and secret. An account alone is insufficient. No client credentials are bundled.
 
 If you already use Node-RED, check the parameters sent to `/oauth2/token` in your own Intuis flow. The OAuth pair may appear as `ClientId` and `ClientSecret`. If you only have an account, ask [Intuis support](https://intuis.fr/aide-contact) about read access before installing. We have not found a public client registration procedure.
 
+**Upgrading from the beta?** Update Intuis Énergie in Marketplace or HACS. Keep the existing integration entry and Energy dashboard statistics. Restart Home Assistant if prompted. Version 1.0.0 keeps the behavior and sensor identifiers of beta 2.
+
 ## 1. Install in Marketplace
 
 1. [Open Intuis Énergie in Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=TraXXX86&repository=ha-intuis-energy&category=integration). Connect GitHub if prompted and confirm the custom repository. Alternatively, go to **Settings → Marketplace → Add from link** and paste `https://github.com/TraXXX86/ha-intuis-energy`.
-2. On the repository page, choose **⋮ → Install another version**, pick **v0.1.0b2** and select **Install**.
+2. On the repository page, select the stable release and choose **Install**.
 3. Continue if the setup form opens. Otherwise, restart if prompted and [open the setup form](https://my.home-assistant.io/redirect/config_flow_start/?domain=intuis_energy) or go to **Settings → Devices & services → Add integration → Intuis Énergie**.
 
-If the pre-release is unavailable in the picker, download [intuis-energy-0.1.0b2.zip](https://github.com/TraXXX86/ha-intuis-energy/releases/download/v0.1.0b2/intuis-energy-0.1.0b2.zip) and extract it into your Home Assistant configuration directory. Check for `/config/custom_components/intuis_energy/manifest.json` and restart.
+For manual installation, download [intuis-energy-1.0.0.zip](https://github.com/TraXXX86/ha-intuis-energy/releases/download/v1.0.0/intuis-energy-1.0.0.zip) and extract it into your Home Assistant configuration directory. Check for `/config/custom_components/intuis_energy/manifest.json` and restart.
 
 ## 2. Sign in
 
@@ -62,4 +64,4 @@ python3 -B package.py
 
 The Home Assistant test runs offline with a temporary SQLite database, simulated API responses and generated hourly readings. It verifies the credential forms, options, reauthentication, gaps, replays and corrected Energy dashboard totals. Packaging uses an explicit list of component files.
 
-Please use [Issues](https://github.com/TraXXX86/ha-intuis-energy/issues) with reproduction steps, versions and redacted logs. This independent beta relies on an application API that may change.
+Please use [Issues](https://github.com/TraXXX86/ha-intuis-energy/issues) with reproduction steps, versions and redacted logs. This community integration relies on an application API that may change.

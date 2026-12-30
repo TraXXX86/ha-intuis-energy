@@ -6,7 +6,7 @@ La saisie dans Home Assistant suffit pour une installation classique. Ces option
 
 ## Installer sans Marketplace
 
-Télécharge [l’archive de la bêta 2](https://github.com/TraXXX86/ha-intuis-energy/releases/download/v0.1.0b2/intuis-energy-0.1.0b2.zip). Décompresse-la à la racine du dossier de configuration de Home Assistant. Vérifie que le fichier `/config/custom_components/intuis_energy/manifest.json` existe, puis redémarre Home Assistant. [Ouvre la configuration d’Intuis Énergie](https://my.home-assistant.io/redirect/config_flow_start/?domain=intuis_energy).
+Télécharge [l’archive de la version 1.0.0](https://github.com/TraXXX86/ha-intuis-energy/releases/download/v1.0.0/intuis-energy-1.0.0.zip). Décompresse-la à la racine du dossier de configuration de Home Assistant. Vérifie que le fichier `/config/custom_components/intuis_energy/manifest.json` existe, puis redémarre Home Assistant. [Ouvre la configuration d’Intuis Énergie](https://my.home-assistant.io/redirect/config_flow_start/?domain=intuis_energy).
 
 ## Préconfigurer le client OAuth
 
